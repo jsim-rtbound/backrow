@@ -1,0 +1,10 @@
+{
+  "background_color": "#ffffff",
+  "description": "Backrow",
+  "display": "standalone",
+  "name": "Backrow",
+  "short_name": "Backrow",
+  "start_url": "/index.html",
+  "theme_color": "#ffffff",
+  "scope": "/"
+}

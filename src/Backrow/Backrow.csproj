@@ -1,0 +1,26 @@
+<Project Sdk="Uno.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-browserwasm;net10.0-desktop</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <UnoSingleProject>true</UnoSingleProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);NU1507;NETSDK1201;PRI257;CS0618</NoWarn>
+    <ApplicationTitle>Backrow</ApplicationTitle>
+    <ApplicationId>app.backrow</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationPublisher>Backrow</ApplicationPublisher>
+    <Description>See your slide the way the back row sees it.</Description>
+    <UnoFeatures>Skia;Mvvm;</UnoFeatures>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Backrow.Core\Backrow.Core.csproj" />
+    <!-- Text drawn on a canvas needs the fonts as streams. -->
+    <EmbeddedResource Include="Assets\Fonts\*.ttf" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-browserwasm'">
+    <EmbeddedResource Include="Platforms\WebAssembly\WasmScripts\backrow.js" />
+  </ItemGroup>
+</Project>

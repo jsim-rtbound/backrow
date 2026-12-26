@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Backrow.Core/Backrow.Core.csproj" />
+  <Project Path="src/Backrow/Backrow.csproj" />
+  <Project Path="tests/Backrow.Core.Tests/Backrow.Core.Tests.csproj" />
+</Solution>

@@ -1,0 +1,177 @@
+<Page x:Class="Backrow.MainPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:v="using:Backrow.Views"
+      xmlns:vm="using:Backrow.ViewModels"
+      Background="{StaticResource Paper}">
+  <Grid x:Name="Root">
+    <VisualStateManager.VisualStateGroups>
+      <VisualStateGroup>
+        <VisualState x:Name="Wide">
+          <VisualState.StateTriggers>
+            <AdaptiveTrigger MinWindowWidth="980" />
+          </VisualState.StateTriggers>
+          <VisualState.Setters>
+            <Setter Target="RightColumn.Width" Value="430" />
+            <Setter Target="ViewRow.Height" Value="*" />
+            <Setter Target="RestRow.Height" Value="Auto" />
+            <Setter Target="ViewHands.Margin" Value="28,0,0,0" />
+            <Setter Target="Title.Margin" Value="28,20,0,12" />
+            <Setter Target="Reads.FontSize" Value="44" />
+            <Setter Target="Lines.Visibility" Value="Visible" />
+            <Setter Target="Right.(Grid.Row)" Value="0" />
+            <Setter Target="Right.(Grid.RowSpan)" Value="3" />
+            <Setter Target="Right.(Grid.Column)" Value="1" />
+            <Setter Target="RightStack.Padding" Value="28,22,28,28" />
+            <Setter Target="SeatsHands.Height" Value="330" />
+          </VisualState.Setters>
+        </VisualState>
+        <VisualState x:Name="Narrow" />
+      </VisualStateGroup>
+    </VisualStateManager.VisualStateGroups>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition x:Name="RightColumn" Width="0" />
+    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition x:Name="ViewRow" Height="0.62*" />
+      <RowDefinition x:Name="RestRow" Height="*" />
+    </Grid.RowDefinitions>
+
+    <!-- The verdict -->
+    <StackPanel x:Name="Title" Margin="16,12,16,8">
+      <TextBlock x:Name="Reads" FontFamily="{StaticResource SlabFont}" FontSize="27" Foreground="{StaticResource Ink}" TextWrapping="Wrap"
+                 AutomationProperties.AutomationId="Reads" AutomationProperties.LiveSetting="Polite"><Run Text="{x:Bind Vm.Where, Mode=OneWay}" /><Run Text=" " /><Run Text="{x:Bind Vm.Reads, Mode=OneWay}" /></TextBlock>
+      <TextBlock Text="{x:Bind Vm.Sitting, Mode=OneWay}" Style="{StaticResource Body}" AutomationProperties.AutomationId="Sitting" />
+    </StackPanel>
+
+    <!-- The view -->
+    <Grid x:Name="ViewHands" Grid.Row="1" Background="Transparent" Margin="10,0">
+      <v:ViewCanvas x:Name="Sees" AutomationProperties.AutomationId="Sees" AutomationProperties.Name="The slide as this seat sees it, with the heads in front" />
+    </Grid>
+
+    <!-- Line by line, on wide screens -->
+    <ItemsControl x:Name="Lines" Grid.Row="2" Margin="28,12,0,16" MaxHeight="196" ItemsSource="{x:Bind Vm.Verdicts, Mode=OneWay}" Visibility="Collapsed" AutomationProperties.AutomationId="Lines">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:Verdict">
+          <Grid ColumnSpacing="16" Height="24">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="48" /><ColumnDefinition Width="*" /><ColumnDefinition Width="220" /></Grid.ColumnDefinitions>
+            <TextBlock Text="{x:Bind Size}" Style="{StaticResource Strong}" Foreground="{StaticResource Grey}" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="1" Text="{x:Bind Text}" FontSize="15" Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+            <TextBlock Grid.Column="2" Text="{x:Bind Says}" Style="{StaticResource Strong}" TextWrapping="NoWrap" Foreground="{x:Bind Ink}" />
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <ScrollViewer x:Name="Right" Grid.Row="2" VerticalScrollBarVisibility="Auto">
+      <StackPanel x:Name="RightStack" Padding="16,12,16,24" Spacing="14">
+
+        <Grid x:Name="SeatsHands" Height="236" Background="Transparent">
+          <v:SeatsCanvas x:Name="Plan" AutomationProperties.AutomationId="Plan" AutomationProperties.Name="The seats, each with the number of lines it can read. Arrow keys move from seat to seat." />
+        </Grid>
+
+        <StackPanel Spacing="2">
+          <TextBlock Style="{StaticResource Slab}" FontSize="30" AutomationProperties.AutomationId="All"><Run Text="{x:Bind Vm.All, Mode=OneWay}" /></TextBlock>
+          <TextBlock Text="{x:Bind Vm.AllWords, Mode=OneWay}" Style="{StaticResource Strong}" />
+          <TextBlock Text="{x:Bind Vm.EveryoneWords, Mode=OneWay}" Style="{StaticResource Body}" AutomationProperties.AutomationId="Everyone" />
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+            <Button Content="{x:Bind Vm.FitWord, Mode=OneWay}" Command="{x:Bind Vm.FitCommand}" Style="{StaticResource Main}" Visibility="{x:Bind Vm.CanFit, Mode=OneWay}" AutomationProperties.AutomationId="Fit" />
+            <Button Content="Move the last line up" Command="{x:Bind Vm.LiftCommand}" Style="{StaticResource Main}" Visibility="{x:Bind Vm.CanLift, Mode=OneWay}" AutomationProperties.AutomationId="Lift" />
+            <Button Content="Put it back" Command="{x:Bind Vm.UndoCommand}" Style="{StaticResource Plain}" Visibility="{x:Bind Vm.CanUndo, Mode=OneWay}" AutomationProperties.AutomationId="Undo" />
+          </StackPanel>
+          <TextBlock Text="{x:Bind Vm.Note, Mode=OneWay}" Style="{StaticResource Strong}" Foreground="{StaticResource Red}" Margin="0,6,0,0" Visibility="{x:Bind Filled(Vm.Note), Mode=OneWay}" AutomationProperties.AutomationId="Note" />
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+          <TextBlock Text="Whose eyes?" Style="{StaticResource Slab}" FontSize="22" />
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+            <RadioButton x:Name="Eyes0" GroupName="Eyes" Content="20/20" Tag="0" Checked="OnEyes" Style="{StaticResource Leaf}" AutomationProperties.AutomationId="Eyes0" />
+            <RadioButton x:Name="Eyes1" Grid.Column="1" GroupName="Eyes" Content="20/40" Tag="1" Checked="OnEyes" Style="{StaticResource Leaf}" AutomationProperties.AutomationId="Eyes1" />
+            <RadioButton x:Name="Eyes2" Grid.Column="2" GroupName="Eyes" Content="20/100" Tag="2" Checked="OnEyes" Style="{StaticResource Leaf}" AutomationProperties.AutomationId="Eyes2" />
+          </Grid>
+          <TextBlock Text="{x:Bind Vm.EyesWords, Mode=OneWay}" Style="{StaticResource Body}" />
+        </StackPanel>
+
+        <Grid Margin="0,6,0,0">
+          <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+          <RadioButton x:Name="SlideLeaf" GroupName="Leaves" Content="The slide" IsChecked="True" Checked="OnLeaf" Style="{StaticResource Leaf}" AutomationProperties.AutomationId="SlideLeaf" />
+          <RadioButton x:Name="RoomLeaf" Grid.Column="1" GroupName="Leaves" Content="The room" Checked="OnLeaf" Style="{StaticResource Leaf}" AutomationProperties.AutomationId="RoomLeaf" />
+          <RadioButton x:Name="ShareLeaf" Grid.Column="2" GroupName="Leaves" Content="Send, about" Checked="OnLeaf" Style="{StaticResource Leaf}" AutomationProperties.AutomationId="ShareLeaf" />
+        </Grid>
+
+        <!-- The slide -->
+        <StackPanel x:Name="SlidePage" Spacing="8">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Use a picture of yours" Click="OnPicture" Style="{StaticResource Plain}" AutomationProperties.AutomationId="Picture" />
+            <Button Content="Samples" Style="{StaticResource Plain}" AutomationProperties.AutomationId="Samples">
+              <Button.Flyout>
+                <MenuFlyout>
+                  <MenuFlyoutItem Text="The usual slide" Click="OnSample" />
+                  <MenuFlyoutItem Text="Code" Click="OnSample" />
+                  <MenuFlyoutItem Text="A price list" Click="OnSample" />
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+          </StackPanel>
+          <StackPanel Visibility="{x:Bind Vm.HasPicture, Mode=OneWay}">
+            <TextBlock Text="{x:Bind Vm.MarkWord, Mode=OneWay}" Style="{StaticResource Body}" />
+            <Slider Minimum="6" Maximum="80" StepFrequency="1" Value="{x:Bind Vm.MarkPoints, Mode=TwoWay}" IsThumbToolTipEnabled="False" AutomationProperties.Name="Size of the smallest letters" AutomationProperties.AutomationId="MarkPoints" />
+          </StackPanel>
+          <StackPanel Visibility="{x:Bind Vm.HasWords, Mode=OneWay}">
+            <TextBlock Text="{x:Bind Vm.HeadingWord, Mode=OneWay}" Style="{StaticResource Strong}" />
+            <Slider Minimum="10" Maximum="96" StepFrequency="1" Value="{x:Bind Vm.HeadingPoints, Mode=TwoWay}" IsThumbToolTipEnabled="False" AutomationProperties.Name="Heading size" AutomationProperties.AutomationId="HeadingPoints" />
+            <TextBox Text="{x:Bind Vm.Heading, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" AutomationProperties.Name="Heading" AutomationProperties.AutomationId="Heading" />
+            <TextBlock Text="{x:Bind Vm.BodyWord, Mode=OneWay}" Style="{StaticResource Strong}" Margin="0,14,0,0" />
+            <Slider Minimum="8" Maximum="72" StepFrequency="1" Value="{x:Bind Vm.BodyPoints, Mode=TwoWay}" IsThumbToolTipEnabled="False" AutomationProperties.Name="Line size" AutomationProperties.AutomationId="BodyPoints" />
+            <TextBox Text="{x:Bind Vm.Body, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" Height="132" MaxLength="800" AutomationProperties.Name="Lines" AutomationProperties.AutomationId="Body" />
+            <TextBlock Text="{x:Bind Vm.SmallWord, Mode=OneWay}" Style="{StaticResource Strong}" Margin="0,14,0,0" />
+            <Slider Minimum="6" Maximum="60" StepFrequency="1" Value="{x:Bind Vm.SmallPoints, Mode=TwoWay}" IsThumbToolTipEnabled="False" AutomationProperties.Name="Small print size" AutomationProperties.AutomationId="SmallPoints" />
+            <TextBox Text="{x:Bind Vm.Small, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="160" AutomationProperties.Name="Small print" AutomationProperties.AutomationId="Small" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- The room -->
+        <StackPanel x:Name="RoomPage" Visibility="Collapsed" Spacing="0">
+          <Grid ColumnSpacing="8" RowSpacing="8" Margin="0,0,0,14">
+            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+            <Button Content="Meeting room" Click="OnRoom" Style="{StaticResource Plain}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="Room0" />
+            <Button Grid.Column="1" Content="Classroom" Click="OnRoom" Style="{StaticResource Plain}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="Room1" />
+            <Button Grid.Row="1" Content="Conference room" Click="OnRoom" Style="{StaticResource Plain}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="Room2" />
+            <Button Grid.Row="1" Grid.Column="1" Content="Lecture theatre" Click="OnRoom" Style="{StaticResource Plain}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="Room3" />
+          </Grid>
+          <TextBlock Text="{x:Bind Vm.ScreenWord, Mode=OneWay}" Style="{StaticResource Strong}" />
+          <Slider Minimum="0.8" Maximum="9" StepFrequency="0.1" Value="{x:Bind Vm.Screen, Mode=TwoWay}" IsThumbToolTipEnabled="False" AutomationProperties.Name="Screen width" AutomationProperties.AutomationId="Screen" />
+          <TextBlock Text="{x:Bind Vm.BottomWord, Mode=OneWay}" Style="{StaticResource Strong}" />
+          <Slider Minimum="0.4" Maximum="3" StepFrequency="0.1" Value="{x:Bind Vm.Bottom, Mode=TwoWay}" IsThumbToolTipEnabled="False" AutomationProperties.Name="Height of the lower edge of the screen" AutomationProperties.AutomationId="Bottom" />
+          <TextBlock Text="{x:Bind Vm.RowsWord, Mode=OneWay}" Style="{StaticResource Strong}" />
+          <Slider Minimum="2" Maximum="30" StepFrequency="1" Value="{x:Bind Vm.Rows, Mode=TwoWay}" IsThumbToolTipEnabled="False" AutomationProperties.Name="Rows" AutomationProperties.AutomationId="Rows" />
+          <Slider Minimum="3" Maximum="26" StepFrequency="1" Value="{x:Bind Vm.Seats, Mode=TwoWay}" IsThumbToolTipEnabled="False" AutomationProperties.Name="Seats in a row" AutomationProperties.AutomationId="SeatsAcross" />
+          <TextBlock Text="{x:Bind Vm.FirstWord, Mode=OneWay}" Style="{StaticResource Strong}" />
+          <Slider Minimum="1.5" Maximum="8" StepFrequency="0.1" Value="{x:Bind Vm.First, Mode=TwoWay}" IsThumbToolTipEnabled="False" AutomationProperties.Name="Distance to the first row" AutomationProperties.AutomationId="First" />
+          <TextBlock Text="{x:Bind Vm.RiseWord, Mode=OneWay}" Style="{StaticResource Strong}" />
+          <Slider Minimum="0" Maximum="40" StepFrequency="1" Value="{x:Bind Vm.Rise, Mode=TwoWay}" IsThumbToolTipEnabled="False" AutomationProperties.Name="Rise from row to row" AutomationProperties.AutomationId="Rise" />
+          <ToggleSwitch IsOn="{x:Bind Vm.Stagger, Mode=TwoWay}" OnContent="Every other row sits half a seat over" OffContent="Seats in straight files" AutomationProperties.Name="Offset every other row" AutomationProperties.AutomationId="Stagger" />
+        </StackPanel>
+
+        <!-- Send, about -->
+        <StackPanel x:Name="SharePage" Visibility="Collapsed" Spacing="8">
+          <TextBlock Text="The link holds the room, the slide and this seat." Style="{StaticResource Body}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Copy link" Click="OnCopy" Style="{StaticResource Plain}" AutomationProperties.AutomationId="Copy" />
+            <Button Content="Open what I pasted" Click="OnOpen" Style="{StaticResource Plain}" AutomationProperties.AutomationId="Open" />
+          </StackPanel>
+          <TextBox x:Name="LinkBox" PlaceholderText="Paste a link here" AutomationProperties.Name="Link" AutomationProperties.AutomationId="LinkBox" />
+          <TextBlock Text="{x:Bind Vm.Shared, Mode=OneWay}" Style="{StaticResource Strong}" Visibility="{x:Bind Filled(Vm.Shared), Mode=OneWay}" />
+          <TextBlock Text="How it decides" Style="{StaticResource Slab}" FontSize="22" Margin="0,10,0,0" />
+          <TextBlock Style="{StaticResource Body}" Text="An eye chart calls sight 20/20 when a person can just tell letters that are five minutes of arc tall. Back Row works out how tall your small letters look from each seat, squeezed a little for seats at the side. At that limit a line is hard work. At twice the limit it is clear." />
+          <TextBlock Style="{StaticResource Body}" Text="Sizes are points on a standard 13.33 by 7.5 inch slide, the number your slide software shows. Eyes are 1.17 m up and heads end at 1.30 m, with every seat taken. A line counts as hidden when a third of it is behind somebody." />
+          <TextBlock Style="{StaticResource Body}" Text="It does not know about glare, weak projectors or pale grey text. Those only make things worse." />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</Page>
